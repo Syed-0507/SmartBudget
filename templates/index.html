@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>SmartBudget</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+
+<nav class="navbar">
+
+    <div class="brand">
+
+        <h1>💰 SmartBudget</h1>
+
+        <p>
+            Personal Expense Tracker and Budget Management System
+        </p>
+
+    </div>
+
+
+    <div class="nav-buttons">
+
+    <span>Dashboard</span>
+
+    <button id="darkModeBtn">
+        🌙 Dark Mode
+    </button>
+
+</div>
+
+</nav>
+
+
+
+<div class="container">
+
+
+    <div class="total-box">
+
+        <h2>Total Spending</h2>
+
+        <p>₹ {{ total }}</p>
+
+    </div>
+
+<div class="stats">
+
+
+    <div class="stat-card">
+
+        <h3>Transactions</h3>
+
+        <p>{{ transaction_count }}</p>
+
+    </div>
+
+
+
+    <div class="stat-card">
+
+        <h3>Highest Expense</h3>
+
+        <p>₹ {{ highest_expense }}</p>
+
+    </div>
+
+
+
+    <div class="stat-card">
+
+        <h3>Top Category</h3>
+
+        <p>{{ top_category }}</p>
+
+    </div>
+
+
+</div>
+
+    <div class="form-card">
+
+        <h2>Add New Expense</h2>
+
+
+        <form action="/add" method="POST">
+
+
+            <input 
+            type="text"
+            name="name"
+            placeholder="Expense Name"
+            required>
+
+
+            <input 
+            type="number"
+            name="amount"
+            placeholder="Amount"
+            required>
+
+
+
+            <select name="category" required>
+
+                <option value="">Category</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+
+
+            <input 
+            type="date"
+            name="date"
+            required>
+
+
+            <button>
+                Add Expense
+            </button>
+
+
+        </form>
+
+    </div>
+
+
+
+
+
+    <div class="chart-card">
+
+        <h2>Spending Analysis</h2>
+
+        <div class="chart-container">
+
+            <canvas id="expenseChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+    <div class="table-card">
+
+
+        <h2>Expense History</h2>
+
+<a class="export-btn" href="/export">
+    Export CSV
+</a>
+
+<a class="pdf-btn" href="/export_pdf">
+    Export PDF
+</a>
+
+        <table>
+
+
+        <tr>
+
+            <th>ID</th>
+            <th>Name</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Action</th>
+
+        </tr>
+
+
+
+        {% for expense in expenses %}
+
+
+        <tr>
+
+            <td>{{ expense[0] }}</td>
+
+            <td>{{ expense[1] }}</td>
+
+            <td>₹ {{ expense[2] }}</td>
+
+            <td>{{ expense[3] }}</td>
+
+            <td>{{ expense[4] }}</td>
+
+
+            <td>
+
+                <a href="/delete/{{ expense[0] }}">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+
+        {% endfor %}
+
+
+
+        </table>
+
+
+    </div>
+
+
+</div>
+
+<section class="recommendations-section">
+    <div class="section-heading">
+        <div>
+            <h2>Budget Recommendations</h2>
+            <p>Suggestions generated from your current month's spending.</p>
+        </div>
+    </div>
+
+    <div class="recommendations-container">
+        {% for recommendation in recommendations %}
+            <div class="recommendation-card {{ recommendation.type }}">
+                <div class="recommendation-icon">
+                    {% if recommendation.type == "warning" %}
+                        ⚠️
+                    {% elif recommendation.type == "success" %}
+                        ✅
+                    {% else %}
+                        💡
+                    {% endif %}
+                </div>
+
+                <div class="recommendation-content">
+                    <h3>{{ recommendation.title }}</h3>
+                    <p>{{ recommendation.message }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+
+<script>
+
+const ctx = document.getElementById('expenseChart');
+
+
+new Chart(ctx, {
+
+    type: 'pie',
+
+    data: {
+
+        labels: {{ categories | safe }},
+
+        datasets: [{
+
+            data: {{ amounts | safe }}
+
+        }]
+
+    },
+
+
+    options: {
+
+        responsive:false
+
+    }
+
+
+});
+
+
+</script>
+
+
+<footer class="footer">
+
+    <p>
+        <strong>Project:</strong> SmartBudget
+    </p>
+
+    <p>
+        Personal Expense Tracker and Budget Management System
+    </p>
+
+    <p>
+        <strong>Developed By:</strong> SYED HASEEBULLAH HUSSAINI
+    </p>
+
+    <p>
+        <strong>Roll Number:</strong> 1604-23-733-161
+    </p>
+
+</footer>
+
+<script>
+
+const button = document.getElementById("darkModeBtn");
+
+
+button.addEventListener("click", function(){
+
+    document.body.classList.toggle("dark-mode");
+
+
+    if(document.body.classList.contains("dark-mode")){
+
+        button.innerHTML = "☀️ Light Mode";
+
+        localStorage.setItem("theme","dark");
+
+    }
+
+    else{
+
+        button.innerHTML = "🌙 Dark Mode";
+
+        localStorage.setItem("theme","light");
+
+    }
+
+});
+
+
+
+if(localStorage.getItem("theme") === "dark"){
+
+    document.body.classList.add("dark-mode");
+
+    button.innerHTML = "☀️ Light Mode";
+
+}
+
+
+</script>
+</body>
+</html>
